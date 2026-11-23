@@ -1,0 +1,24 @@
+{
+  "name": "Loremly",
+  "domain": "loremly.com",
+  "tagline": "Free Lorem Ipsum generator for text, photos and placeholder images.",
+  "descriptions": {
+    "short": "Loremly is a free Lorem Ipsum generator for placeholder text, photos and images, with a free API.",
+    "medium": "Loremly is a free online Lorem Ipsum generator for designers, developers and writers. Create placeholder text by paragraph, word or exact character count, copy it as plain text, HTML, Markdown, JSON or JSX, and get placeholder photos and images in any size. No sign-up needed.",
+    "long": "Loremly is a free online Lorem Ipsum generator for designers, developers, writers and marketers. It creates placeholder text by paragraph, sentence, word, list item or exact character count, in classic Latin, readable English or themed styles, and exports it as plain text, HTML, Markdown, JSON or JSX. Loremly also generates placeholder images in any size: real photos, illustrations or simple color boxes. Every result can be shared with a link, and a free API with no key lets developers add placeholder content to their own apps and tests. Loremly runs in the browser and needs no sign-up."
+  },
+  "colors": [
+    { "name": "Loremly Indigo", "hex": "#4F46E5", "rgb": "79, 70, 229", "usage": "Primary brand color: logo, buttons, links" },
+    { "name": "Indigo Light", "hex": "#8B86FF", "rgb": "139, 134, 255", "usage": "Brand color on dark backgrounds" },
+    { "name": "Indigo Soft", "hex": "#EEF0FF", "rgb": "238, 240, 255", "usage": "Tinted backgrounds and highlights" },
+    { "name": "Ink", "hex": "#1B1D22", "rgb": "27, 29, 34", "usage": "Headings and body text" },
+    { "name": "Slate", "hex": "#4B5161", "rgb": "75, 81, 97", "usage": "Secondary text" },
+    { "name": "Mist", "hex": "#F6F7F9", "rgb": "246, 247, 249", "usage": "Panels and section backgrounds" },
+    { "name": "White", "hex": "#FFFFFF", "rgb": "255, 255, 255", "usage": "Page background" },
+    { "name": "Night", "hex": "#111216", "rgb": "17, 18, 22", "usage": "Dark mode background" }
+  ],
+  "fonts": [
+    { "name": "Source Sans 3", "weights": "Regular 400, Semibold 600, Bold 700", "usage": "Logo, headings and body text" },
+    { "name": "Geist Mono", "weights": "Regular 400", "usage": "Code, API examples and numbers" }
+  ]
+}
