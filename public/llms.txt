@@ -1,0 +1,28 @@
+# Loremly
+
+> Loremly is a free Lorem Ipsum generator. It makes placeholder text by paragraphs, sentences, words, list items or exact characters, and exports it as plain text, HTML, Markdown, JSON or JSX. It also makes placeholder images (real photos, illustrations and solid-color images) at any size. Everything is free, needs no sign-up, and has a public API.
+
+## Tools
+
+- [Lorem Ipsum Generator](https://www.loremly.com/): make placeholder text and copy or download it
+- [All Generators](https://www.loremly.com/generators): ready-made generators for words, sentences, paragraphs, lists, characters and more
+- [Placeholder Images](https://www.loremly.com/placeholder-images): placeholder photos, illustrations and solid-color images at any size
+
+## API
+
+- [API Docs](https://www.loremly.com/docs): free JSON and text API with examples in cURL, JavaScript, Python, PHP, Java, C#, Go and Ruby
+- Text: `https://www.loremly.com/api/v1/lorem` returns placeholder text as plain text, HTML, Markdown, JSON or JSX
+- Photos: `https://www.loremly.com/api/v1/photo` returns a real photo or an illustration cropped to the exact size
+- Images: `https://www.loremly.com/api/v1/image` returns a solid-color SVG or PNG with the size or your text in the middle
+
+## Learn
+
+- [What Is Lorem Ipsum?](https://www.loremly.com/what-is-lorem-ipsum): where the text comes from and what it means
+- [Blog](https://www.loremly.com/blog): simple guides on placeholder text, design and content
+- [FAQ](https://www.loremly.com/faq): common questions and answers
+
+## Optional
+
+- [About](https://www.loremly.com/about)
+- [Contact](https://www.loremly.com/contact)
+- [Sitemap](https://www.loremly.com/sitemap.xml)
