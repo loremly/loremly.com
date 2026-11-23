@@ -75,7 +75,7 @@ git push -u origin main
 | Setting | Value |
 |---|---|
 | Framework Preset | **Next.js** |
-| Root Directory | `./`. If you pushed the *parent* folder instead, set this to `loremly`. |
+| Root Directory | The folder that contains `package.json`. `./` if `package.json` is at the top of the repo; if it is inside a `loremly/` folder, set this to `loremly`. |
 | Build Command | default (`npm run build`) |
 | Output Directory | default |
 | Install Command | default (`npm install`) |
@@ -92,7 +92,7 @@ git push -u origin main
 
 ### Node.js version
 
-In **Project → Settings → Build and Deployment → Node.js Version**, choose **22.x** (or 20.x). The image library (`sharp`) needs Node 20.9 or newer.
+The project uses **Node.js 26 (LTS)**. `package.json` sets `"engines": { "node": "26.x" }`, and Vercel uses that automatically, overriding the dashboard setting. You don't need to change anything. `vercel.json` also fixes the Framework Preset to Next.js.
 
 ---
 
@@ -168,7 +168,8 @@ Environment variable changes only apply to new deployments. Redeploy after chang
 |---|---|
 | Photo API returns 500, and the logs say *"Could not load the sharp module"* | The `outputFileTracingIncludes` entries in `next.config.ts` for `@img/sharp-linux-x64` were removed or changed. Restore them. They ship sharp's native binary. |
 | Photo API returns illustrations instead of photos | `data/photos` (or its `manifest.json`) wasn't committed. Check with `git ls-files data/photos \| wc -l` (expect 99). |
-| Build fails on Node 18 | Set the Node.js version to 20.x or 22.x (see step 3). |
+| *No Output Directory named "public" found after the Build completed* | Vercel didn't detect Next.js, so it built the repo as a static site. Usually `package.json` isn't at the repo root (for example, it's inside a `loremly/` folder). Fix: **Settings → Build and Deployment** → set **Root Directory** to the folder with `package.json`, set **Framework Preset** to **Next.js**, and turn **off** any Output Directory override. Then redeploy. |
+| Build fails with an unsupported Node.js version | Keep `engines.node` in `package.json` at `26.x`, and use Node 26 locally too (`nvm use`). |
 | Sitemap or share links show the wrong domain | `NEXT_PUBLIC_SITE_URL` is missing or wrong. Fix it, then redeploy. |
 | Domain stuck on "Invalid Configuration" | DNS records are wrong, or still proxied through Cloudflare. Match the values in Vercel's Domains page exactly. |
 | Styles look outdated locally | The local dev cache is stale. Stop `npm run dev`, delete `.next`, and start it again. This doesn't affect Vercel. |

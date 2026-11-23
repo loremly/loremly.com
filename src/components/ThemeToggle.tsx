@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { MoonIcon, SunIcon } from "./icons";
 
 type Theme = "light" | "dark";
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme | null>(null);
+/** The theme lives on <html data-theme> (set before paint by the script in layout.tsx). */
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+const getTheme = () => (document.documentElement.dataset.theme as Theme | undefined) ?? "light";
+const getServerTheme = () => null;
 
-  useEffect(() => {
-    setTheme((document.documentElement.dataset.theme as Theme) ?? "light");
-  }, []);
+export function ThemeToggle() {
+  const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
 
   const toggle = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -18,7 +23,6 @@ export function ThemeToggle() {
     try {
       localStorage.setItem("loremly:theme", next);
     } catch {}
-    setTheme(next);
   };
 
   return (

@@ -72,7 +72,7 @@ The live site is one hand-written HTML page: inline CSS and about 120 lines of i
 - No third-party image service is used at runtime.
 
 **Platform, SEO and brand**
-- Next.js 15 App Router and Tailwind v4. Pages are static; only the three API routes run on demand.
+- Next.js 16 App Router and Tailwind v4. Pages are static; only the three API routes run on demand.
 - **16 long-tail generator pages** (`/html-lorem-ipsum`, `/lorem-ipsum-words`, `/corporate-ipsum`…), each a working pre-configured tool, server-rendered with real text.
 - API docs, a "What is Lorem Ipsum?" article, About, and Privacy and Terms pages.
 - JSON-LD (WebApplication, FAQPage, BreadcrumbList), sitemap.xml, robots.txt, canonical URLs, per-page share images, a web manifest and icons.

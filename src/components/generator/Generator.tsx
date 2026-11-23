@@ -83,6 +83,9 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
       } catch {}
     }
     if (restored) {
+      // Settings come from the URL / localStorage, which only exist in the browser. Restoring them
+      // after mount (instead of in the initial state) keeps the server and client HTML identical.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setO(restored);
       setCountDraft(String(restored.count));
     }

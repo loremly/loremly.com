@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Builds the private brand / media kit into brand-kit/ (NOT served by the website),
- * and the site's apple-touch icon.
+ * and the site's icons: src/app/apple-icon.png, src/app/favicon.ico and the
+ * manifest icons in public/.
  *
  *   node scripts/build-brand-kit.mjs
  *
@@ -100,11 +101,49 @@ await save("loremly-logo-on-dark", await logo({ textColor: "#FFFFFF", markOpts: 
 await save("loremly-logo-black", await logo({ textColor: "#000000", markOpts: { bg: "#000000", knockout: true }, id: "l3" }), logoPngs);
 await save("loremly-logo-white", await logo({ textColor: "#FFFFFF", markOpts: { bg: "#FFFFFF", knockout: true }, id: "l4" }), logoPngs);
 
-// Apple touch icon for the site (iOS home screen): full-bleed, no transparency.
-await writeFile(
-  path.join(ROOT, "src", "app", "apple-icon.png"),
-  await sharp(Buffer.from(svgDoc(180, 180, `<rect width="180" height="180" fill="${INDIGO}"/><g transform="translate(18 18)">${mark(144, { bg: INDIGO })}</g>`))).png().toBuffer(),
-);
+/* ---------------------- site icons (served by the website) ---------------------- */
+
+const PUBLIC = path.join(ROOT, "public");
+const APP = path.join(ROOT, "src", "app");
+await mkdir(PUBLIC, { recursive: true });
+/** Render crisply at high density, then scale down to the exact pixel size. */
+const png = (svg, size) => sharp(Buffer.from(svg), { density: 300 }).resize(size, size).png().toBuffer();
+
+/** Full-bleed square: indigo background with the mark at `scale` of the size, centred. */
+const fullBleed = (size, scale) => {
+  const m = Math.round(size * scale);
+  const o = (size - m) / 2;
+  return svgDoc(size, size, `<rect width="${size}" height="${size}" fill="${INDIGO}"/><g transform="translate(${o} ${o})">${mark(m, { bg: INDIGO })}</g>`);
+};
+
+// Apple touch icon (iOS home screen): full-bleed, no transparency. Next.js links it from app/.
+await writeFile(path.join(APP, "apple-icon.png"), await png(fullBleed(180, 0.8), 180));
+
+// favicon.ico (16/32/48) for old browsers and tools that only ask for /favicon.ico. Next.js serves it from app/.
+const icoSizes = [16, 32, 48];
+const icoPngs = await Promise.all(icoSizes.map((s) => png(svgDoc(s, s, mark(s)), s)));
+const header = Buffer.alloc(6 + 16 * icoSizes.length);
+header.writeUInt16LE(0, 0); // reserved
+header.writeUInt16LE(1, 2); // type: icon
+header.writeUInt16LE(icoSizes.length, 4);
+let offset = header.length;
+icoSizes.forEach((s, i) => {
+  const e = 6 + 16 * i;
+  header.writeUInt8(s, e); // width
+  header.writeUInt8(s, e + 1); // height
+  header.writeUInt16LE(1, e + 4); // colour planes
+  header.writeUInt16LE(32, e + 6); // bits per pixel
+  header.writeUInt32LE(icoPngs[i].length, e + 8);
+  header.writeUInt32LE(offset, e + 12);
+  offset += icoPngs[i].length;
+});
+await writeFile(path.join(APP, "favicon.ico"), Buffer.concat([header, ...icoPngs]));
+
+// Web app manifest icons (Android home screen, install prompts). Listed in src/app/manifest.ts.
+await writeFile(path.join(PUBLIC, "icon-192x192.png"), await png(svgDoc(192, 192, mark(192)), 192));
+await writeFile(path.join(PUBLIC, "icon-512x512.png"), await png(svgDoc(512, 512, mark(512)), 512));
+// Maskable: Android crops it to a circle or squircle, so keep the mark inside the centre 80% "safe zone".
+await writeFile(path.join(PUBLIC, "icon-maskable-512x512.png"), await png(fullBleed(512, 0.6), 512));
 
 // Plain-text guide inside the zip.
 const guide = `${brand.name} brand kit

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 import {
   DEFAULT_PHOTO,
   DEFAULT_PLACEHOLDER,
@@ -37,10 +39,10 @@ export function ImageGenerator({ initialKind = "photo" }: Props) {
   const [copyAs, setCopyAs] = useState<CopyAs>("url");
   const [nonce, setNonce] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [base, setBase] = useState(site.url);
+  // Site origin for the copyable URLs: the real one in the browser, the configured one on the server.
+  const base = useSyncExternalStore(noopSubscribe, () => window.location.origin, () => site.url);
   const toast = useToast();
 
-  useEffect(() => setBase(window.location.origin), []);
 
   const isPicture = kind !== "solid";
   const max = isPicture ? IMAGE_LIMITS.maxPhoto : solid.format === "png" ? IMAGE_LIMITS.maxPng : IMAGE_LIMITS.maxSvg;

@@ -1,6 +1,6 @@
 # Loremly
 
-A modern Lorem Ipsum and placeholder text generator, with a free API, built with Next.js 15, React 19 and Tailwind CSS v4.
+A modern Lorem Ipsum and placeholder text generator, with a free API, built with Next.js 16, React 19 and Tailwind CSS v4.
 
 See [docs/AUDIT.md](docs/AUDIT.md) for the audit of the old site, the competitor review and the roadmap.
 
@@ -12,7 +12,7 @@ npm run dev        # http://localhost:3000
 npm run build && npm start
 ```
 
-Requires Node 20+. Tailwind is pinned to `4.1.11` because newer 4.x releases need Node ≥ 20.19. Once you upgrade Node, you can unpin it.
+Built with Next.js 16 on **Node.js 26 (LTS)**. The version is set in `.nvmrc` (run `nvm use`) and in `package.json` → `engines` (Vercel reads this).
 
 ## Configuration
 
@@ -76,9 +76,14 @@ src/
     placeholder-images/          # image generator
     generators/ docs/ what-is-lorem-ipsum/ about/ privacy/ terms/
     api/v1/{lorem,photo,image}/  # public REST API
-    sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.svg apple-icon.png
+    sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.svg apple-icon.png favicon.ico
 data/photos/             # CC0 / public-domain photo library + manifest (source & license records)
 assets/fonts/            # Source Sans 3 (OFL), used for share images and the brand kit
+public/                  # static files served as-is from the site root:
+  icon-192x192.png icon-512x512.png icon-maskable-512x512.png   # app icons (from `npm run brand`)
+  llms.txt                     # short site guide for AI assistants
+  .well-known/security.txt     # security contact (renew "Expires" yearly)
+                               # add search-console verification files or ads.txt here too
 brand-kit/               # PRIVATE brand / media kit: logos, icons, guide, zip (not served by the website)
 scripts/                 # fetch-photos.mjs, build-brand-kit.mjs
 docs/                    # AUDIT.md, DEPLOY.md, GO-LIVE.md
