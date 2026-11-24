@@ -1,5 +1,6 @@
 "use client";
 
+import { BLOG } from "@/lib/blog-labels";
 import { useToast } from "./Toast";
 import { LinkIcon } from "./icons";
 
@@ -14,14 +15,14 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
       <button
         type="button"
         className={btn}
-        aria-label="Copy link"
-        title="Copy link"
+        aria-label={BLOG.copyLink}
+        title={BLOG.copyLink}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(url);
-            toast("Link copied");
+            toast(BLOG.linkCopied);
           } catch {
-            toast("Copy failed. Copy the address from your browser.");
+            toast(BLOG.copyFailed);
           }
         }}
       >

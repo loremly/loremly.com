@@ -118,5 +118,6 @@ export function getPost(slug: string): Post | undefined {
   return getPosts().find((p) => p.slug === slug);
 }
 
-export const formatDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+/** "November 16, 2026", or the same date in another language (`lang` is a BCP 47 tag such as "es" or "ja"). */
+export const formatDate = (iso: string, lang = "en-US") =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });

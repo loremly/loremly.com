@@ -21,6 +21,9 @@ import {
   type LoremOptions,
   type Unit,
 } from "@/lib/lorem";
+import { fmt } from "@/i18n/format";
+import { useI18n } from "@/i18n/I18nProvider";
+import { LANGUAGES } from "@/i18n/locales";
 import { QUICK_PRESETS } from "@/lib/presets";
 import { useToast } from "../Toast";
 import { CheckIcon, CopyIcon, DownloadIcon, HashIcon, LinkIcon, ListIcon, ParagraphIcon, RefreshIcon, SentenceIcon, WordsIcon } from "../icons";
@@ -28,7 +31,6 @@ import { Button, Chip, Field, Segmented, Switch, inputClass } from "./controls";
 
 const STORAGE_KEY = "loremly:options:v1";
 const STEP: Record<Unit, number> = { paragraphs: 1, sentences: 1, words: 10, lists: 1, characters: 10 };
-const UNIT_LABELS: Record<Unit, string> = { paragraphs: "Paragraphs", sentences: "Sentences", words: "Words", lists: "Lists", characters: "Characters" };
 const UNIT_ICONS: Record<Unit, typeof ParagraphIcon> = {
   paragraphs: ParagraphIcon,
   sentences: SentenceIcon,
@@ -44,7 +46,6 @@ const QUICK_COUNTS: Record<Unit, number[]> = {
   lists: [3, 5, 10],
   characters: [50, 155, 280, 500],
 };
-const FORMAT_LABELS: Record<LoremOptions["format"], string> = { text: "Text", html: "HTML", markdown: "Markdown", json: "JSON", jsx: "JSX" };
 
 interface Props {
   /** Options this page starts with (preset landing pages pass their own). */
@@ -69,6 +70,9 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
   const [copied, setCopied] = useState(false);
   const hydrated = useRef(false);
   const toast = useToast();
+  const { locale, t } = useI18n();
+  const g = t.generator;
+  const num = (n: number) => n.toLocaleString(LANGUAGES[locale].hreflang);
 
   /* ---------- restore from share link or last session ---------- */
   useEffect(() => {
@@ -166,9 +170,9 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } else {
-      toast("Copy failed. Select the text manually.");
+      toast(t.toast.copyFailed);
     }
-  }, [output, previewHtml, showPreview, toast]);
+  }, [output, previewHtml, showPreview, toast, t]);
 
   const download = () => {
     const f = FORMATS.find((x) => x.id === o.format)!;
@@ -179,7 +183,7 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
     a.download = `loremly-${o.unit}.${f.ext}`;
     a.click();
     URL.revokeObjectURL(url);
-    toast(`Downloaded loremly-${o.unit}.${f.ext}`);
+    toast(fmt(t.toast.downloaded, { file: `loremly-${o.unit}.${f.ext}` }));
   };
 
   const share = async () => {
@@ -187,9 +191,9 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
     window.history.replaceState(null, "", url);
     try {
       await navigator.clipboard.writeText(url);
-      toast("Link copied. It opens this exact text.");
+      toast(t.toast.linkCopied);
     } catch {
-      toast("Link added to the address bar");
+      toast(t.toast.linkInBar);
     }
   };
 
@@ -206,29 +210,28 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
   }, [regenerate]);
 
   const setCount = (n: number) => update({ count: n });
-  const unitLabel = UNIT_LABELS[o.unit].toLowerCase();
   const hasMoreOptions = o.unit === "paragraphs" || o.unit === "lists";
 
   return (
-    <section aria-label="Lorem ipsum generator" className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <section aria-label={g.label} className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
       <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)]">
         {/* ------------------------- settings ------------------------- */}
         <div className="space-y-6 border-b border-border bg-surface-2/60 p-5 sm:p-6 lg:border-r lg:border-b-0">
           {showPresets && (
-            <Field label="Quick start">
+            <Field label={g.quickStart}>
               <div className="flex flex-wrap gap-2">
                 {QUICK_PRESETS.map((p) => (
                   <Chip key={p.id} active={activePreset === p.id} onClick={() => applyPreset(p.id)}>
-                    {p.label}
+                    {t.quickPresets[p.id]}
                   </Chip>
                 ))}
               </div>
             </Field>
           )}
 
-          <Field label="What do you need?">
+          <Field label={g.whatDoYouNeed}>
             {/* 3 tiles on the first row, 2 wider tiles on the second */}
-            <div role="radiogroup" aria-label="What to generate" className="grid grid-cols-6 gap-2">
+            <div role="radiogroup" aria-label={g.whatToGenerate} className="grid grid-cols-6 gap-2">
               {UNITS.map((u, i) => {
                 const Icon = UNIT_ICONS[u.id];
                 const active = o.unit === u.id;
@@ -246,18 +249,18 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
                     }`}
                   >
                     <Icon width={18} height={18} />
-                    {UNIT_LABELS[u.id]}
+                    {t.units[u.id]}
                   </button>
                 );
               })}
             </div>
           </Field>
 
-          <Field label={`Number of ${unitLabel}`} htmlFor="lorem-count" hint={`1–${LIMITS[o.unit].max.toLocaleString("en-US")}`}>
+          <Field label={g.countLabel[o.unit]} htmlFor="lorem-count" hint={`1–${num(LIMITS[o.unit].max)}`}>
             <div className="flex h-11 items-stretch overflow-hidden rounded-xl border border-border bg-surface focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
               <button
                 type="button"
-                aria-label="Decrease"
+                aria-label={g.decrease}
                 onClick={() => setCount(o.count - STEP[o.unit])}
                 className="w-12 text-xl text-muted transition hover:bg-surface-2 hover:text-text"
               >
@@ -283,7 +286,7 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
               />
               <button
                 type="button"
-                aria-label="Increase"
+                aria-label={g.increase}
                 onClick={() => setCount(o.count + STEP[o.unit])}
                 className="w-12 text-xl text-muted transition hover:bg-surface-2 hover:text-text"
               >
@@ -291,7 +294,7 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="text-xs text-muted">Quick:</span>
+              <span className="text-xs text-muted">{g.quick}</span>
               {QUICK_COUNTS[o.unit].map((n) => (
                 <button
                   key={n}
@@ -310,7 +313,7 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
 
           <hr className="border-border" />
 
-          <Field label="Text style" htmlFor="lorem-flavor">
+          <Field label={g.textStyle} htmlFor="lorem-flavor">
             <select
               id="lorem-flavor"
               value={o.flavor}
@@ -318,19 +321,19 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
               className={`${inputClass} h-11 cursor-pointer`}
             >
               {FLAVOR_LIST.map((f) => (
-                <option key={f.id} value={f.id}>{f.name}</option>
+                <option key={f.id} value={f.id}>{t.flavors[f.id].name}</option>
               ))}
             </select>
-            <p className="text-xs text-muted">{FLAVOR_LIST.find((f) => f.id === o.flavor)?.description}</p>
+            <p className="text-xs text-muted">{t.flavors[o.flavor].description}</p>
           </Field>
 
           {o.flavor === "custom" && (
-            <Field label="Your words" htmlFor="custom-words" hint="separate with spaces or commas">
+            <Field label={g.yourWords} htmlFor="custom-words" hint={g.yourWordsHint}>
               <textarea
                 id="custom-words"
                 rows={3}
                 value={o.customWords}
-                placeholder="apple, river, cloud, story…"
+                placeholder={g.yourWordsPlaceholder}
                 onChange={(e) => update({ customWords: e.target.value })}
                 className={`${inputClass} resize-y py-2.5`}
               />
@@ -338,15 +341,20 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
           )}
 
           {(o.unit === "paragraphs" || o.unit === "sentences" || o.unit === "characters") && (
-            <Field label="Length">
-              <Segmented label="Length" value={o.length} options={LENGTHS} onChange={(length) => update({ length })} />
+            <Field label={g.length}>
+              <Segmented
+                label={g.length}
+                value={o.length}
+                options={LENGTHS.map((l) => ({ id: l.id, label: t.lengths[l.id] }))}
+                onChange={(length) => update({ length })}
+              />
             </Field>
           )}
 
           <Switch
             checked={o.startWith}
             onChange={(startWith) => update({ startWith })}
-            label={o.flavor === "latin" ? "Start with “Lorem ipsum…”" : "Start with the classic opening line"}
+            label={o.flavor === "latin" ? g.startWithLorem : g.startWithClassic}
             disabled={o.flavor === "custom"}
           />
 
@@ -354,8 +362,8 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
             <details className="group rounded-xl border border-border bg-surface" open={o.elements.length > 0 || undefined}>
               <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium">
                 <span>
-                  More options
-                  {o.elements.length > 0 && <span className="ml-2 text-xs font-normal text-accent">{o.elements.length} on</span>}
+                  {g.moreOptions}
+                  {o.elements.length > 0 && <span className="ml-2 text-xs font-normal text-accent">{fmt(g.nOn, { n: o.elements.length })}</span>}
                 </span>
                 <svg className="text-muted transition-transform group-open:rotate-180" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                   <path d="m6 9 6 6 6-6" />
@@ -366,13 +374,13 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
                   <Switch
                     checked={o.elements.includes("ol") && !o.elements.includes("ul")}
                     onChange={(v) => update({ elements: v ? ["ol"] : [] })}
-                    label="Numbered list"
+                    label={g.numberedList}
                   />
                 ) : (
                   <>
-                    <p className="text-xs text-muted">Add HTML elements to the paragraphs:</p>
+                    <p className="text-xs text-muted">{g.addElements}</p>
                     {ELEMENTS.map((el) => (
-                      <Switch key={el.id} checked={o.elements.includes(el.id)} onChange={() => toggleElement(el.id)} label={el.label} />
+                      <Switch key={el.id} checked={o.elements.includes(el.id)} onChange={() => toggleElement(el.id)} label={t.elements[el.id]} />
                     ))}
                   </>
                 )}
@@ -386,26 +394,26 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
             <div className="-mx-1 max-w-full overflow-x-auto px-1 [scrollbar-width:none]">
               <Segmented
-                label="Format"
+                label={g.format}
                 className="w-max"
                 value={o.format}
-                options={FORMATS.map((f) => ({ id: f.id, label: FORMAT_LABELS[f.id], title: f.label }))}
+                options={FORMATS.map((f) => ({ id: f.id, label: t.formats[f.id], title: t.formatTitles[f.id] }))}
                 onChange={(format) => update({ format })}
               />
             </div>
             <div className="flex items-center gap-2">
-              <Button label="Download" onClick={download} iconOnly>
+              <Button label={g.download} onClick={download} iconOnly>
                 <DownloadIcon />
               </Button>
-              <Button label="Copy share link" onClick={share} iconOnly>
+              <Button label={g.shareLink} onClick={share} iconOnly>
                 <LinkIcon />
               </Button>
-              <Button label="New text" onClick={regenerate}>
-                <RefreshIcon width={16} height={16} /> <span className="hidden sm:inline">New text</span>
+              <Button label={g.newText} onClick={regenerate}>
+                <RefreshIcon width={16} height={16} /> <span className="hidden sm:inline">{g.newText}</span>
               </Button>
-              <Button label="Copy" onClick={copy} variant="primary">
+              <Button label={g.copy} onClick={copy} variant="primary">
                 {copied ? <CheckIcon width={16} height={16} /> : <CopyIcon width={16} height={16} />}
-                {copied ? "Copied!" : "Copy"}
+                {copied ? g.copied : g.copy}
               </Button>
             </div>
           </div>
@@ -420,7 +428,7 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
                   onClick={() => setView(v)}
                   className={`rounded-lg px-3 py-1.5 transition ${view === v ? "bg-accent-soft font-medium text-accent" : "text-muted hover:text-text"}`}
                 >
-                  {v === "preview" ? "Preview" : "Code"}
+                  {v === "preview" ? g.preview : g.code}
                 </button>
               ))}
             </div>
@@ -428,7 +436,7 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
 
           {/* absolute inner box: long output scrolls instead of stretching the layout */}
           <div className="relative min-h-[420px] flex-1 lg:min-h-[520px]">
-            <div className="absolute inset-0 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6" tabIndex={0} role="region" aria-label="Generated text">
+            <div className="absolute inset-0 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6" tabIndex={0} role="region" aria-label={g.generatedText}>
               <div key={`${o.seed}|${o.format}|${o.flavor}|${o.unit}|${view}`} className="animate-fade-in">
                 {showPreview ? (
                   <div className="lorem-prose" dangerouslySetInnerHTML={{ __html: previewHtml }} />
@@ -442,8 +450,8 @@ export function Generator({ initial, persist = false, showPresets = true }: Prop
           </div>
 
           <p className="border-t border-border px-4 py-3 text-sm text-muted sm:px-5">
-            <span className="font-medium text-text tabular-nums">{st.words.toLocaleString("en-US")}</span> words ·{" "}
-            <span className="font-medium text-text tabular-nums">{st.characters.toLocaleString("en-US")}</span> characters
+            <span className="font-medium text-text tabular-nums">{num(st.words)}</span> {g.words} ·{" "}
+            <span className="font-medium text-text tabular-nums">{num(st.characters)}</span> {g.characters}
           </p>
         </div>
       </div>

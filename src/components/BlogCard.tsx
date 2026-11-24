@@ -16,7 +16,7 @@ export function TagPill({ tag }: { tag: string }) {
   return <span className="inline-block rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">{tag}</span>;
 }
 
-/** Blog post "box": cover, tag, title, excerpt, author + date. */
+/** Blog post "box": cover, tag, title and excerpt. */
 export function BlogCard({ post, headingLevel: H = "h2" }: { post: PostMeta; headingLevel?: "h2" | "h3" }) {
   return (
     <Link

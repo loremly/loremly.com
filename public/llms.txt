@@ -2,6 +2,8 @@
 
 > Loremly is a free Lorem Ipsum generator. It makes placeholder text by paragraphs, sentences, words, list items or exact characters, and exports it as plain text, HTML, Markdown, JSON or JSX. It also makes placeholder images (real photos, illustrations and solid-color images) at any size. Everything is free, needs no sign-up, and has a public API.
 
+The tools are available in English, Spanish, Portuguese, French, German, Italian, Japanese, Chinese (Simplified), Korean and Indonesian, for example https://www.loremly.com/es/ or https://www.loremly.com/ja/placeholder-images. The blog and API docs are in English.
+
 ## Tools
 
 - [Lorem Ipsum Generator](https://www.loremly.com/): make placeholder text and copy or download it

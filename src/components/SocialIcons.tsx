@@ -1,3 +1,4 @@
+import { fmt } from "@/i18n/format";
 import { social } from "@/lib/site";
 
 const ICONS: Record<(typeof social)[number]["id"], React.ReactNode> = {
@@ -16,15 +17,16 @@ const ICONS: Record<(typeof social)[number]["id"], React.ReactNode> = {
   ),
 };
 
-export function SocialIcons() {
+/** `label` names the list; `itemLabel` is like "Loremly on {network}". */
+export function SocialIcons({ label, itemLabel }: { label: string; itemLabel: string }) {
   return (
-    <ul className="flex items-center gap-1" aria-label="Social media">
+    <ul className="flex items-center gap-1" aria-label={label}>
       {social.map((s) => (
         <li key={s.id}>
           <a
             href={s.href}
-            aria-label={s.label}
-            title={s.label}
+            aria-label={fmt(itemLabel, { network: s.network })}
+            title={fmt(itemLabel, { network: s.network })}
             target={s.href.startsWith("http") ? "_blank" : undefined}
             rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
             className="grid size-9 place-items-center rounded-lg text-muted transition hover:bg-surface-3 hover:text-accent"

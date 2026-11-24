@@ -101,6 +101,17 @@ await save("loremly-logo-on-dark", await logo({ textColor: "#FFFFFF", markOpts: 
 await save("loremly-logo-black", await logo({ textColor: "#000000", markOpts: { bg: "#000000", knockout: true }, id: "l3" }), logoPngs);
 await save("loremly-logo-white", await logo({ textColor: "#FFFFFF", markOpts: { bg: "#FFFFFF", knockout: true }, id: "l4" }), logoPngs);
 
+/** Full-bleed square: indigo background with the mark at `scale` of the size, centred. */
+const fullBleed = (size, scale) => {
+  const m = Math.round(size * scale);
+  const o = (size - m) / 2;
+  return svgDoc(size, size, `<rect width="${size}" height="${size}" fill="${INDIGO}"/><g transform="translate(${o} ${o})">${mark(m, { bg: INDIGO })}</g>`);
+};
+
+// Profile picture (npm via Gravatar, GitHub, X, LinkedIn…): square, no transparency, and the
+// "L" stays well inside the circle when a site crops avatars round.
+await save("loremly-avatar", fullBleed(1024, 0.8), iconPngs);
+
 /* ---------------------- site icons (served by the website) ---------------------- */
 
 const PUBLIC = path.join(ROOT, "public");
@@ -108,13 +119,6 @@ const APP = path.join(ROOT, "src", "app");
 await mkdir(PUBLIC, { recursive: true });
 /** Render crisply at high density, then scale down to the exact pixel size. */
 const png = (svg, size) => sharp(Buffer.from(svg), { density: 300 }).resize(size, size).png().toBuffer();
-
-/** Full-bleed square: indigo background with the mark at `scale` of the size, centred. */
-const fullBleed = (size, scale) => {
-  const m = Math.round(size * scale);
-  const o = (size - m) / 2;
-  return svgDoc(size, size, `<rect width="${size}" height="${size}" fill="${INDIGO}"/><g transform="translate(${o} ${o})">${mark(m, { bg: INDIGO })}</g>`);
-};
 
 // Apple touch icon (iOS home screen): full-bleed, no transparency. Next.js links it from app/.
 await writeFile(path.join(APP, "apple-icon.png"), await png(fullBleed(180, 0.8), 180));
@@ -158,7 +162,9 @@ FILES
 - loremly-logo-white.*   One-color logo, white (for dark photos and backgrounds)
 - loremly-icon.*         App / social icon (use when space is tight)
 - loremly-icon-black.*, loremly-icon-white.*  One-color icons
-SVG files scale to any size. PNGs have transparent backgrounds.
+- loremly-avatar.*       Profile picture for npm (Gravatar), GitHub and social accounts.
+                         Square with no transparency; safe when cropped to a circle.
+SVG files scale to any size. Other PNGs have transparent backgrounds.
 
 COLORS
 ${brand.colors.map((c) => `- ${c.name.padEnd(15)} ${c.hex}  rgb(${c.rgb})  ${c.usage}`).join("\n")}

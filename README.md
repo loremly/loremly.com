@@ -66,17 +66,24 @@ src/
   lib/photos.ts          # server-only: pick + crop photos from data/photos (sharp)
   lib/scenes.ts          # generated illustrations (SVG)
   lib/og.tsx             # shared social-share image design
-  lib/presets.ts         # quick presets + SEO landing pages
-  lib/content.ts         # homepage FAQ and copy
-  lib/site.ts            # site URL, contact email, social links, nav
+  lib/presets.ts         # quick presets + generator pages (slug, icon, settings)
+  lib/content.ts         # which FAQ questions show on which page
+  lib/site.ts            # site URL, contact email, social links, menu
+  i18n/                  # languages (see "Languages" below)
+    locales.ts           #   the 10 languages
+    paths.ts             #   which pages are translated; "/faq" → "/es/faq"
+    dictionaries/        #   en.ts (source) + es, pt, fr, de, it, ja, zh, ko, id
   components/generator/  # text generator + image generator UIs
   app/
-    page.tsx                     # homepage
-    [slug]/                      # 16 statically generated generator pages (+ share images)
-    placeholder-images/          # image generator
-    generators/ docs/ what-is-lorem-ipsum/ about/ privacy/ terms/
+    [lang]/                      # TRANSLATED pages (root layout per language)
+      page.tsx                   #   homepage
+      [slug]/                    #   16 generator pages (+ share images)
+      placeholder-images/ generators/ what-is-lorem-ipsum/ faq/ about/ contact/
+    (en)/                        # ENGLISH-ONLY pages (own root layout)
+      blog/ docs/ privacy/ terms/
     api/v1/{lorem,photo,image}/  # public REST API
-    sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.svg apple-icon.png favicon.ico
+    global-not-found.tsx         # 404 for unknown URLs
+    sitemap.ts robots.ts manifest.ts icon.svg apple-icon.png favicon.ico
 data/photos/             # CC0 / public-domain photo library + manifest (source & license records)
 assets/fonts/            # Source Sans 3 (OFL), used for share images and the brand kit
 public/                  # static files served as-is from the site root:
@@ -88,6 +95,20 @@ brand-kit/               # PRIVATE brand / media kit: logos, icons, guide, zip (
 scripts/                 # fetch-photos.mjs, build-brand-kit.mjs
 docs/                    # AUDIT.md, DEPLOY.md, GO-LIVE.md
 ```
+
+## Languages
+
+The tool pages are translated into 10 languages: English, Español, Português, Français, Deutsch, Italiano, 日本語, 简体中文, 한국어 and Bahasa Indonesia. The language menu (globe icon) is at the top right of the header.
+
+- **URLs:** English has no prefix (`/faq`); the others do (`/es/faq`, `/ja/faq`…). `next.config.ts` serves English from `app/[lang]` with `lang = "en"` behind the scenes, and redirects `/en/...` to the plain URL.
+- **English only:** the blog (posts and labels, which are in `src/lib/blog-labels.ts`), API docs, privacy policy and terms (`app/(en)`). On those pages the language menu goes to each language's homepage.
+- **SEO:** every translated page has `hreflang` links to all its versions, a canonical URL and `og:locale`, and the sitemap lists every version. Visitors are never redirected by browser language; they choose.
+- **Text:** all wording lives in `src/i18n/dictionaries/`. `en.ts` is the source; the other files must have exactly the same keys (TypeScript checks this). In rich strings, `**bold**`, `*italic*` and `[text](/path)` work, and `{name}` placeholders are filled in by the code.
+- **Changing text:** edit `en.ts`, then the same key in the other 9 files. A key added to `en.ts` fails the build until every language has it.
+- **Adding a page to the translated set:** create it under `app/[lang]/`, add its path to `TRANSLATED` in `src/i18n/paths.ts`, and add it to `src/app/sitemap.ts`.
+- **Adding a language:** add it to `src/i18n/locales.ts`, create its dictionary, and register it in `src/i18n/dictionaries/index.ts`.
+- **Share images:** translated for Latin-script languages; Japanese, Chinese and Korean use the English image (the image font has no CJK characters).
+- The translations were written by AI in very easy language. Ask a native speaker to check each language before you promote it.
 
 ## API
 

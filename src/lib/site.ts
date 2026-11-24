@@ -19,19 +19,20 @@ export const site = {
  * TODO: replace each "#" with the real profile URL before launch.
  * Remove a line to hide that icon.
  */
-export const social: { id: "x" | "facebook" | "instagram" | "linkedin" | "github"; label: string; href: string }[] = [
-  { id: "x", label: "Loremly on X", href: "#" },
-  { id: "facebook", label: "Loremly on Facebook", href: "#" },
-  { id: "instagram", label: "Loremly on Instagram", href: "#" },
-  { id: "linkedin", label: "Loremly on LinkedIn", href: "#" },
-  { id: "github", label: "Loremly on GitHub", href: "#" },
+export const social: { id: "x" | "facebook" | "instagram" | "linkedin" | "github"; network: string; href: string }[] = [
+  { id: "x", network: "X", href: "#" },
+  { id: "facebook", network: "Facebook", href: "#" },
+  { id: "instagram", network: "Instagram", href: "#" },
+  { id: "linkedin", network: "LinkedIn", href: "#" },
+  { id: "github", network: "GitHub", href: "#" },
 ];
 
+/** Main menu. Labels are in the dictionaries (ui.nav). Paths are English; they get localized when shown. */
 export const nav = [
-  { href: "/", label: "Generator" },
-  { href: "/placeholder-images", label: "Images" },
-  { href: "/generators", label: "All Generators" },
-  { href: "/docs", label: "API" },
-  { href: "/what-is-lorem-ipsum", label: "What Is Lorem Ipsum?" },
-  { href: "/blog", label: "Blog" },
-];
+  { href: "/", key: "generator" },
+  { href: "/placeholder-images", key: "images" },
+  { href: "/generators", key: "allGenerators" },
+  { href: "/docs", key: "api" },
+  { href: "/what-is-lorem-ipsum", key: "whatIs" },
+  { href: "/blog", key: "blog" },
+] as const;

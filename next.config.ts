@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PREFIXED_LOCALES } from "./src/i18n/locales";
 
 /*
  * Vercel doesn't use .htaccess. Redirects and response headers live here instead.
@@ -8,6 +9,12 @@ import type { NextConfig } from "next";
 const canonical = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.loremly.com");
 // The other spelling of the domain (with/without www), which should redirect to the canonical one.
 const altHost = canonical.hostname.startsWith("www.") ? canonical.hostname.slice(4) : `www.${canonical.hostname}`;
+
+// Language prefixes ("es|pt|fr|…"). English has no prefix.
+const prefixed = PREFIXED_LOCALES.join("|");
+// Sections that exist in English only (app/(en)). Their dynamic pages, like /blog/[slug],
+// are matched after rewrites, so they must be left out of the English rewrite below.
+const ENGLISH_ONLY = ["blog", "docs", "privacy", "terms"].join("|");
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -20,6 +27,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Set STANDALONE=1 to build a self-contained server (Docker / testing the deploy bundle).
   output: process.env.STANDALONE ? "standalone" : undefined,
+
+  experimental: {
+    // app/global-not-found.tsx: the 404 page for URLs that match no route. Needed because the
+    // site has two root layouts (app/[lang] and app/(en)), so there is no single layout to use.
+    globalNotFound: true,
+  },
 
   outputFileTracingIncludes: {
     "/api/v1/photo": [
@@ -46,6 +59,21 @@ const nextConfig: NextConfig = {
       // API docs moved from /developers to /docs.
       { source: "/developers", destination: "/docs", permanent: true },
       { source: "/assets/loremly-preview.png", destination: "/opengraph-image", permanent: true },
+      // English pages have no /en prefix. (Share images keep it: their URLs are generated with it.)
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path((?!.*opengraph-image).*)", destination: "/:path", permanent: true },
+    ];
+  },
+
+  /*
+   * Translated pages live in app/[lang]. English is served without a prefix:
+   * "/faq" is answered by "/en/faq" behind the scenes, while "/es/faq" goes straight to it.
+   * English-only pages (blog, docs, legal), the API and static files match before these rules.
+   */
+  async rewrites() {
+    return [
+      { source: "/", destination: "/en" },
+      { source: `/:path((?!(?:${prefixed}|${ENGLISH_ONLY}|en|api|_next)(?:/|$)).+)`, destination: "/en/:path" },
     ];
   },
 

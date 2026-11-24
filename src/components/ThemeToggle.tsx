@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { MoonIcon, SunIcon } from "./icons";
 
 type Theme = "light" | "dark";
@@ -16,6 +17,7 @@ const getServerTheme = () => null;
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
+  const { t } = useI18n();
 
   const toggle = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -29,8 +31,8 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-      title="Toggle theme"
+      aria-label={theme === "dark" ? t.theme.toLight : t.theme.toDark}
+      title={t.theme.toggle}
       className="grid size-9 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-text"
     >
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}

@@ -1,17 +1,24 @@
 import Link from "next/link";
-import { JsonLd } from "./Faq";
+import { getDictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/locales";
+import { localizePath } from "@/i18n/paths";
 import { site } from "@/lib/site";
+import { JsonLd } from "./Faq";
 
+/** Breadcrumb, page title and intro. Crumb hrefs are English paths; they get localized. */
 export function PageHeader({
   title,
   intro,
   crumbs,
+  locale = "en",
 }: {
   title: React.ReactNode;
   intro?: string;
   crumbs: { href: string; label: string }[];
+  locale?: Locale;
 }) {
-  const all = [{ href: "/", label: "Home" }, ...crumbs];
+  const t = getDictionary(locale);
+  const all = [{ href: "/", label: t.common.home }, ...crumbs].map((c) => ({ ...c, href: localizePath(locale, c.href) }));
   return (
     <header className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
       <JsonLd
@@ -21,7 +28,7 @@ export function PageHeader({
           itemListElement: all.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, item: `${site.url}${c.href}` })),
         }}
       />
-      <nav aria-label="Breadcrumb">
+      <nav aria-label={t.common.breadcrumb}>
         <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
           {all.map((c, i) => (
             <li key={c.href} className="flex items-center gap-1.5">

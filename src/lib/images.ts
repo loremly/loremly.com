@@ -8,15 +8,15 @@ import { SCENE_STYLES, type SceneStyle } from "./scenes";
 
 export const IMAGE_LIMITS = { min: 1, maxPhoto: 3000, maxSvg: 4000, maxPng: 2000 };
 
-export const SIZE_PRESETS: { label: string; w: number; h: number }[] = [
-  { label: "Square", w: 600, h: 600 },
-  { label: "Landscape", w: 1200, h: 800 },
-  { label: "Portrait", w: 800, h: 1200 },
-  { label: "Banner", w: 1600, h: 400 },
-  { label: "Social share", w: 1200, h: 630 },
-  { label: "Thumbnail", w: 300, h: 200 },
-  { label: "Avatar", w: 200, h: 200 },
-];
+export const SIZE_PRESETS = [
+  { id: "square", label: "Square", w: 600, h: 600 },
+  { id: "landscape", label: "Landscape", w: 1200, h: 800 },
+  { id: "portrait", label: "Portrait", w: 800, h: 1200 },
+  { id: "banner", label: "Banner", w: 1600, h: 400 },
+  { id: "social", label: "Social share", w: 1200, h: 630 },
+  { id: "thumbnail", label: "Thumbnail", w: 300, h: 200 },
+  { id: "avatar", label: "Avatar", w: 200, h: 200 },
+] as const;
 
 const clampInt = (v: unknown, min: number, max: number, fallback: number) => {
   const n = Math.round(Number(v));

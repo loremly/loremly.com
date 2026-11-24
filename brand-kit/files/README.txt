@@ -10,7 +10,9 @@ FILES
 - loremly-logo-white.*   One-color logo, white (for dark photos and backgrounds)
 - loremly-icon.*         App / social icon (use when space is tight)
 - loremly-icon-black.*, loremly-icon-white.*  One-color icons
-SVG files scale to any size. PNGs have transparent backgrounds.
+- loremly-avatar.*       Profile picture for npm (Gravatar), GitHub and social accounts.
+                         Square with no transparency; safe when cropped to a circle.
+SVG files scale to any size. Other PNGs have transparent backgrounds.
 
 COLORS
 - Loremly Indigo  #4F46E5  rgb(79, 70, 229)  Primary brand color: logo, buttons, links
