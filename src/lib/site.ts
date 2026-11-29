@@ -24,7 +24,7 @@ export const social: { id: "x" | "facebook" | "instagram" | "linkedin" | "github
   { id: "facebook", network: "Facebook", href: "#" },
   { id: "instagram", network: "Instagram", href: "#" },
   { id: "linkedin", network: "LinkedIn", href: "#" },
-  { id: "github", network: "GitHub", href: "#" },
+  { id: "github", network: "GitHub", href: "https://github.com/loremly/loremly" },
 ];
 
 /** Main menu. Labels are in the dictionaries (ui.nav). Paths are English; they get localized when shown. */
