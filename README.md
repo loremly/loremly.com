@@ -1,8 +1,34 @@
-# Loremly
+<p align="center">
+  <a href="https://www.loremly.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="brand-kit/files/loremly-logo-on-dark.svg">
+      <img src="brand-kit/files/loremly-logo.svg" alt="Loremly" width="260">
+    </picture>
+  </a>
+</p>
 
-A modern Lorem Ipsum and placeholder text generator, with a free API, built with Next.js 16, React 19 and Tailwind CSS v4.
+<p align="center"><b>The website at <a href="https://www.loremly.com">loremly.com</a>: a free Lorem Ipsum generator for text, photos and placeholder images, with a free API.</b></p>
 
-See [docs/AUDIT.md](docs/AUDIT.md) for the audit of the old site, the competitor review and the roadmap.
+<p align="center">
+  <a href="https://www.loremly.com"><b>Live site</b></a> ·
+  <a href="https://www.loremly.com/docs">API docs</a> ·
+  <a href="https://github.com/loremly/loremly">npm package repo</a> ·
+  <a href="docs/DEPLOY.md">Deploy guide</a> ·
+  <a href="docs/GO-LIVE.md">Go-live checklist</a>
+</p>
+
+<p align="center">
+  <a href="https://www.loremly.com"><img src="docs/images/home-dark.png" alt="The Loremly website in dark mode: a Lorem Ipsum generator with quick-start presets, a choice of paragraphs, sentences, words, lists or characters, and output tabs for Text, HTML, Markdown, JSON and JSX" width="100%"></a>
+</p>
+
+Built with Next.js 16, React 19 and Tailwind CSS v4, in 10 languages.
+
+| What | Details |
+|---|---|
+| **Live** | [loremly.com](https://www.loremly.com), deployed on Vercel from `main` |
+| **npm package** | [`loremly`](https://www.npmjs.com/package/loremly) ([source](https://github.com/loremly/loremly)) uses the same text engine as `src/lib/lorem/`, so the same options and seed give the same text on the site, from the API and in the package |
+| **This repo** | Private. The brand kit, photo library and launch docs live here. |
+| **Background** | [docs/AUDIT.md](docs/AUDIT.md): the audit of the old site, the competitor review and the roadmap |
 
 ## Run locally
 
